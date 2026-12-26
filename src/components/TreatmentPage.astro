@@ -1,0 +1,1238 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export interface TreatmentCard {
+  title: string;
+  desc: string;
+  img: string;
+  href: string;
+}
+
+export interface TreatmentSection {
+  type: 'content' | 'videos';
+  id: string;
+  tocLabel: string;
+  title?: string;
+  html?: string;
+  youtubeIds?: string[];
+}
+
+export interface TreatmentData {
+  id: number;
+  slug: string;
+  title: string;
+  seoTitle: string;
+  metaDescription: string;
+  hero: {
+    pill1: string;
+    pill2: string;
+    kicker: string;
+    slogan: string;
+    ctaText: string;
+    heroImg: string;
+    ctaBg: string;
+  };
+  quickInfoHtml: string;
+  subTreatments: {
+    heading: string;
+    cards: TreatmentCard[];
+  } | null;
+  sections: TreatmentSection[];
+  faq: {
+    eyebrow: string;
+    title: string;
+    items: { num: string; q: string; aHtml: string }[];
+  };
+  references: {
+    title: string;
+    listHtml: string;
+    disclaimer: string;
+  } | null;
+}
+
+interface Props {
+  page: TreatmentData;
+}
+
+const { page } = Astro.props;
+
+const tocItems: { href: string; label: string }[] = [];
+if (page.quickInfoHtml) tocItems.push({ href: '#hizli-bilgi', label: 'Hızlı Bilgi' });
+if (page.subTreatments && page.subTreatments.cards.length > 0) {
+  tocItems.push({ href: '#alt-tedaviler', label: page.subTreatments.heading });
+}
+for (const sec of page.sections) {
+  tocItems.push({ href: `#${sec.id}`, label: sec.tocLabel });
+}
+if (page.faq && page.faq.items.length > 0) {
+  tocItems.push({ href: '#sss', label: 'Sıkça Sorulan Sorular' });
+}
+if (page.references) {
+  tocItems.push({ href: '#kaynakca', label: 'Bilimsel Kaynakça' });
+}
+
+const subCardCount = page.subTreatments?.cards?.length || 0;
+
+const SITE = 'https://birimdent.com';
+const pageUrl = `${SITE}/${page.slug}/`;
+const stripTags = (html = '') => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+const schemaNodes: Record<string, unknown>[] = [
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${pageUrl}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Anasayfa', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tedaviler', item: `${SITE}/cankaya-dis-hizmetleri/` },
+      { '@type': 'ListItem', position: 3, name: page.title, item: pageUrl },
+    ],
+  },
+  {
+    '@type': 'MedicalProcedure',
+    '@id': `${pageUrl}#procedure`,
+    name: page.title,
+    description: page.metaDescription,
+    url: pageUrl,
+    image: page.hero.heroImg ? `${SITE}${page.hero.heroImg}` : `${SITE}/images/hero-section.webp`,
+    provider: { '@id': `${SITE}/#clinic` },
+  },
+];
+
+if (page.faq && page.faq.items.length > 0) {
+  schemaNodes.push({
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: page.faq.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: stripTags(item.aHtml),
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={page.seoTitle}
+  description={page.metaDescription}
+  headerVariant="dark"
+  activePath={`/${page.slug}`}
+  ogImage={page.hero.heroImg || '/images/hero-section.webp'}
+  schemaNodes={schemaNodes}
+>
+  <!-- SECTION 1: TREATMENT HERO -->
+  <section class="t-hero" id="top">
+    <div class="t-hero__box">
+      <div class="t-hero__grid">
+        <div class="t-hero__left">
+          <div class="t-hero__display">
+            <h2 class="t-hero__row1 reveal reveal--right" data-delay="200">
+              <span class="t-hero__pill1">{page.hero.pill1}</span>
+            </h2>
+            <h1 class="t-hero__row2 reveal reveal--left" data-delay="300">
+              <span class="t-hero__pill2">{page.hero.pill2}</span>
+            </h1>
+          </div>
+
+          <div class="t-hero__subblock">
+            <p class="t-hero__kicker reveal" data-delay="200">{page.hero.kicker}</p>
+            <h2 class="t-hero__slogan reveal" data-delay="300">{page.hero.slogan}</h2>
+          </div>
+        </div>
+
+        <div class="t-hero__right reveal reveal--left">
+          <div class="t-hero__photo" style={`background-image: url('${page.hero.heroImg}')`}>
+            {page.hero.ctaText && (
+              <a
+                href="#iletisim"
+                class="t-hero__cta-pill reveal reveal--popup"
+                data-delay="300"
+                style={`background-color: ${page.hero.ctaBg}`}
+              >
+                <span class="t-hero__cta-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </span>
+                <span class="t-hero__cta-text">{page.hero.ctaText}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBİL STICKY İÇİNDEKİLER MENÜSÜ -->
+  <nav class="mobile-toc" aria-label="İçindekiler">
+    <details class="mobile-toc__details" id="mobile-toc-details">
+      <summary class="mobile-toc__trigger">
+        <span class="mobile-toc__left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="15" y2="12"></line>
+            <line x1="3" y1="18" x2="18" y2="18"></line>
+          </svg>
+          <span>İçindekiler</span>
+        </span>
+        <svg class="mobile-toc__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </summary>
+      <ul class="mobile-toc__menu">
+        {tocItems.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+
+  <script is:inline>
+    (function () {
+      var details = document.getElementById('mobile-toc-details');
+      if (!details) return;
+      details.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          details.removeAttribute('open');
+        });
+      });
+    })();
+  </script>
+
+  <!-- SECTION 2: HIZLI BİLGİ -->
+  {page.quickInfoHtml && (
+    <section class="quick-info" id="hizli-bilgi">
+      <div class="container">
+        <div class="quick-info__box reveal" data-delay="100">
+          <h5 class="quick-info__title">Hızlı Bilgi</h5>
+          <p set:html={page.quickInfoHtml} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- SECTION 3: ALT TEDAVİ KARTLARI (Yalnızca kategori sayfalarında) -->
+  {page.subTreatments && page.subTreatments.cards.length > 0 && (
+    <section class="sub-treatments" id="alt-tedaviler">
+      <div class="container">
+        <h2 class="section-title sub-treatments__heading reveal" data-delay="200">
+          {page.subTreatments.heading}
+        </h2>
+
+        <div class={`sub-treatments__grid ${subCardCount === 3 ? 'sub-treatments__grid--3' : ''}`}>
+          {page.subTreatments.cards.map((card, idx) => (
+            <a href={card.href} class="st-card reveal" data-delay={String(idx * 100)}>
+              <div class="st-card__img">
+                <img src={card.img} alt={card.title} loading="eager" />
+              </div>
+              <div class="st-card__body">
+                <h4 class="st-card__title">{card.title}</h4>
+                <p class="st-card__desc">{card.desc}</p>
+              </div>
+              <div class="st-card__footer">
+                <span class="st-card__cta">Detaylı İncele</span>
+                <span class="st-card__arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- SECTION 4: KLİNİK İÇERİK & VİDEO BLOKLARI -->
+  <article class="clinical-article">
+    <div class="container clinical-article__container">
+      {page.sections.map((sec) =>
+        sec.type === 'videos' && sec.youtubeIds ? (
+          <section class="video-strip reveal" data-delay="100" id={sec.id} aria-label="Klinik Videolar">
+            <div class={`video-strip__grid ${sec.youtubeIds.length === 1 ? 'video-strip__grid--1' : ''}`}>
+              {sec.youtubeIds.map((vid) => (
+                <div class="video-strip__card">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${vid}?controls=1&rel=0`}
+                    title={page.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section class="c-block reveal" data-delay="100" id={sec.id}>
+            {sec.title && <h2 class="section-title">{sec.title}</h2>}
+            {sec.html && <div class="c-block__rich" set:html={sec.html} />}
+          </section>
+        )
+      )}
+    </div>
+  </article>
+
+  <!-- SECTION 5: SSS AKORDEON -->
+  {page.faq && page.faq.items.length > 0 && (
+    <section class="faq-section" id="sss">
+      <div class="container faq-section__container">
+        <img
+          src="/images/decore-neurons-copyright.png"
+          alt=""
+          aria-hidden="true"
+          class="faq-section__decore"
+          width="641"
+          height="425"
+        />
+        <div class="faq-section__head reveal">
+          <span class="eyebrow">{page.faq.eyebrow}</span>
+          <h2 class="faq-section__title">{page.faq.title}</h2>
+        </div>
+
+        <div class="faq-list reveal" data-delay="100">
+          {page.faq.items.map((item, idx) => (
+            <details class="faq-item" open={idx === 0}>
+              <summary class="faq-item__q">
+                <span class="faq-item__num">{item.num}</span>
+                <span class="faq-item__text">{item.q}</span>
+                <span class="faq-item__icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="faq-item__a" set:html={item.aHtml} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- SECTION 6: BİLİMSEL KAYNAKÇA -->
+  {page.references && (
+    <section class="refs-section" id="kaynakca">
+      <div class="container clinical-article__container reveal">
+        <h2 class="section-title">{page.references.title}</h2>
+        {page.references.listHtml && <ol class="refs-list" set:html={page.references.listHtml} />}
+        {page.references.disclaimer && <p class="refs-disclaimer">{page.references.disclaimer}</p>}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  /* ================= TREATMENT HERO ================= */
+  .t-hero {
+    background-color: #ffffff;
+    padding-inline: 60px;
+  }
+
+  .t-hero__box {
+    max-width: 1305px;
+    margin-inline: auto;
+    background-color: #f5f9fc;
+    padding: 50px 70px 0 70px;
+    min-height: 697px;
+    position: relative;
+  }
+
+  .t-hero__grid {
+    display: grid;
+    grid-template-columns: 323px 1fr;
+    gap: 30px;
+    align-items: stretch;
+    min-height: 647px;
+  }
+
+  .t-hero__left {
+    position: relative;
+    z-index: 4;
+    padding-top: 94px;
+    padding-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .t-hero__display {
+    position: relative;
+    z-index: 5;
+  }
+
+  .t-hero__row1 {
+    margin: 0;
+  }
+
+  .t-hero__row2 {
+    margin: -18px 0 0 0;
+  }
+
+  .t-hero__pill1 {
+    display: inline-flex;
+    align-items: center;
+    background-color: #ffffff;
+    color: #031b4e;
+    font-family: var(--font-heading);
+    font-size: clamp(72px, 7.6vw, 118px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    padding: 16px 42px;
+    border-radius: 150px;
+    white-space: nowrap;
+  }
+
+  .t-hero__pill2 {
+    display: inline-flex;
+    align-items: center;
+    background-color: #ffffff;
+    color: #031b4e;
+    font-family: var(--font-heading);
+    font-size: clamp(72px, 7.6vw, 118px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    padding: 16px 44px;
+    border-radius: 110px;
+    margin-left: 170px;
+    white-space: nowrap;
+  }
+
+  .t-hero__kicker {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    color: #031b4e;
+    margin-bottom: 22px;
+  }
+
+  .t-hero__slogan {
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 40px;
+    color: #031b4e;
+    max-width: 323px;
+  }
+
+  .t-hero__right {
+    position: relative;
+    z-index: 1;
+    display: flex;
+  }
+
+  .t-hero__photo {
+    width: 100%;
+    min-height: 647px;
+    border-radius: 50px;
+    background-color: #e6eef4;
+    background-size: cover;
+    background-position: center center;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 40px 44px 40px;
+  }
+
+  .t-hero__cta-pill {
+    width: 100%;
+    max-width: 600px;
+    min-height: 100px;
+    background-color: #962f38;
+    border-radius: 50px;
+    padding: 20px 30px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 18px 40px rgba(3, 27, 78, 0.24);
+  }
+
+  .t-hero__cta-pill:hover {
+    filter: brightness(0.92);
+  }
+
+  .t-hero__cta-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  }
+
+  .t-hero__cta-pill:hover .t-hero__cta-icon {
+    transform: rotate(45deg);
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .t-hero__cta-text {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 27px;
+    color: #fffefe;
+  }
+
+  /* ================= MOBILE STICKY TOC ================= */
+  .mobile-toc {
+    display: none;
+  }
+
+  section[id] {
+    scroll-margin-top: 100px;
+  }
+
+  /* ================= QUICK INFO ================= */
+  .quick-info {
+    padding-block: 70px;
+    background-color: var(--color-bg);
+  }
+
+  .quick-info__box {
+    max-width: 1305px;
+    margin-inline: auto;
+    background-color: #f5f9fc;
+    border-radius: 24px;
+    padding: 42px 54px;
+    text-align: center;
+  }
+
+  .quick-info__title {
+    font-size: 20px;
+    color: var(--color-navy);
+    margin-bottom: 14px;
+  }
+
+  .quick-info__box p {
+    font-size: 16px;
+    line-height: 27px;
+    color: #334155;
+  }
+
+  .quick-info__box :global(strong) {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  .quick-info__box :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  /* ================= SUB-TREATMENT CARDS ================= */
+  .sub-treatments {
+    background-color: #f5f9fc;
+    padding-block: 100px;
+  }
+
+  .sub-treatments__heading {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+
+  .sub-treatments__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+
+  .sub-treatments__grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .st-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(223, 233, 240, 0.9);
+    border-radius: 28px;
+    padding: 18px 18px 26px 18px;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 6px 24px rgba(3, 27, 78, 0.04);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.3s ease;
+  }
+
+  .st-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 50px rgba(3, 27, 78, 0.1);
+    border-color: rgba(82, 176, 205, 0.55);
+  }
+
+  .st-card__img {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    background-color: #f5f9fc;
+  }
+
+  .st-card__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .st-card:hover .st-card__img img {
+    transform: scale(1.06);
+  }
+
+  .st-card__body {
+    padding: 0 10px;
+    flex: 1;
+  }
+
+  .st-card__title {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 25px;
+    color: var(--color-navy);
+    margin-bottom: 12px;
+    transition: color 0.25s ease;
+  }
+
+  .st-card:hover .st-card__title {
+    color: var(--color-accent);
+  }
+
+  .st-card__desc {
+    font-size: 15px;
+    line-height: 24px;
+    color: #6b7280;
+  }
+
+  .st-card__footer {
+    margin-top: 22px;
+    padding: 16px 10px 0 10px;
+    border-top: 1px solid #eef4f8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .st-card__cta {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-navy);
+    transition: color 0.25s ease;
+  }
+
+  .st-card:hover .st-card__cta {
+    color: var(--color-accent);
+  }
+
+  .st-card__arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #f5f9fc;
+    color: var(--color-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .st-card:hover .st-card__arrow {
+    background-color: var(--color-navy);
+    color: #ffffff;
+    transform: rotate(45deg);
+  }
+
+  /* ================= CLINICAL ARTICLE ================= */
+  .clinical-article {
+    padding-top: 70px;
+    padding-bottom: 40px;
+  }
+
+  .clinical-article__container {
+    max-width: 1305px;
+  }
+
+  .c-block,
+  .video-strip {
+    padding-block: 44px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .c-block:first-child {
+    padding-top: 0;
+  }
+
+  .c-block:last-child,
+  .video-strip:last-child {
+    border-bottom: none;
+  }
+
+  .c-block .section-title {
+    margin-bottom: 22px;
+  }
+
+  .c-block__rich :global(h3) {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 28px;
+    color: var(--color-navy);
+    margin-top: 26px;
+    margin-bottom: 12px;
+  }
+
+  .c-block__rich :global(h4) {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--color-navy);
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  .c-block__rich :global(p) {
+    margin-bottom: 14px;
+    color: #334155;
+    font-size: 16px;
+    line-height: 27.2px;
+  }
+
+  .c-block__rich :global(ul),
+  .c-block__rich :global(ol) {
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #334155;
+    line-height: 27.2px;
+    margin-bottom: 18px;
+  }
+
+  .c-block__rich :global(strong) {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  .c-block__rich :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .c-block__rich :global(.stage-box) {
+    background-color: #f5f9fc;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin: 24px 0 32px;
+  }
+
+  .c-block__rich :global(.stage-box__title) {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-navy);
+    margin-bottom: 16px;
+  }
+
+  .c-block__rich :global(.stage-list) {
+    list-style: none;
+    padding-left: 0 !important;
+    gap: 12px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .c-block__rich :global(.stage-list li) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+  }
+
+  .c-block__rich :global(.stage-num) {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .c-block__rich :global(.table-wrap) {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--color-border);
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+
+  .c-block__rich :global(.clinical-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .c-block__rich :global(.clinical-table thead th),
+  .c-block__rich :global(.clinical-table tr:first-child th) {
+    background-color: var(--color-navy);
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-weight: 500;
+    padding: 16px 20px;
+  }
+
+  .c-block__rich :global(.clinical-table tbody td),
+  .c-block__rich :global(.clinical-table td) {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--color-border);
+    color: #334155;
+  }
+
+  .c-block__rich :global(.clinical-table tbody tr:nth-child(even)) {
+    background-color: #f5f9fc;
+  }
+
+  /* ================= VIDEO STRIP ================= */
+  .video-strip__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+  }
+
+  .video-strip__grid--1 {
+    grid-template-columns: minmax(0, 780px);
+    justify-content: center;
+  }
+
+  .video-strip__card {
+    aspect-ratio: 16 / 9;
+    border-radius: 24px;
+    overflow: hidden;
+    background-color: #031b4e;
+    box-shadow: 0 14px 36px rgba(3, 27, 78, 0.08);
+  }
+
+  .video-strip__card iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* ================= FAQ ================= */
+  .faq-section {
+    padding-block: 120px 90px;
+    background-color: var(--color-bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .faq-section__container {
+    max-width: 1290px;
+    position: relative;
+  }
+
+  .faq-section__decore {
+    position: absolute;
+    left: -300px;
+    top: -120px;
+    width: 641px;
+    height: 425px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.9;
+  }
+
+  .faq-section__head {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 52px;
+  }
+
+  .faq-section__title {
+    font-family: var(--font-heading);
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 53.05px;
+    color: var(--color-navy);
+  }
+
+  .faq-list {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .faq-item__q {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 242px 1fr 32px;
+    align-items: center;
+    padding: 46px 0;
+    cursor: pointer;
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 31.2px;
+    color: var(--color-navy);
+  }
+
+  .faq-item__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__num {
+    font-size: 24px;
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .faq-item__icon {
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--color-navy);
+    text-align: right;
+    transition: transform 0.25s ease;
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(45deg);
+    color: var(--color-accent);
+  }
+
+  .faq-item__a {
+    padding: 0 48px 40px 242px;
+    color: #86898c;
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .faq-item__a :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  /* ================= REFERENCES ================= */
+  .refs-section {
+    padding-top: 20px;
+    padding-bottom: 100px;
+  }
+
+  .refs-section .section-title {
+    margin-bottom: 24px;
+  }
+
+  .refs-list {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14.5px;
+    line-height: 23px;
+    color: #334155;
+    margin-bottom: 24px;
+  }
+
+  .refs-list :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    margin-left: 4px;
+  }
+
+  .refs-disclaimer {
+    font-size: 13.5px;
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1180px) {
+    .t-hero {
+      padding-inline: 20px;
+    }
+    .t-hero__box {
+      padding: 40px 32px 0 32px;
+    }
+    .t-hero__pill1,
+    .t-hero__pill2 {
+      font-size: 64px;
+      padding: 12px 28px;
+    }
+    .t-hero__pill2 {
+      margin-left: 80px;
+    }
+    .sub-treatments__grid,
+    .sub-treatments__grid--3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    section[id] {
+      scroll-margin-top: 132px;
+    }
+    .mobile-toc {
+      display: block;
+      position: sticky;
+      top: 70px;
+      z-index: 70;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid #eef4f8;
+      border-bottom: 1px solid #dfe9f0;
+      box-shadow: 0 4px 16px rgba(3, 27, 78, 0.05);
+    }
+    .mobile-toc__trigger {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 20px;
+      cursor: pointer;
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-navy);
+    }
+    .mobile-toc__trigger::-webkit-details-marker {
+      display: none;
+    }
+    .mobile-toc__left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .mobile-toc__chevron {
+      transition: transform 0.25s ease;
+      color: var(--color-navy);
+    }
+    .mobile-toc__details[open] .mobile-toc__chevron {
+      transform: rotate(180deg);
+      color: var(--color-accent);
+    }
+    .mobile-toc__menu {
+      list-style: none;
+      border-top: 1px solid #eef4f8;
+      max-height: 60vh;
+      overflow-y: auto;
+      background: #ffffff;
+      padding: 6px 20px 12px 20px;
+    }
+    .mobile-toc__menu li {
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .mobile-toc__menu li:last-child {
+      border-bottom: none;
+    }
+    .mobile-toc__menu a {
+      display: block;
+      padding: 11px 0;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: #334155;
+    }
+    .mobile-toc__menu a:hover,
+    .mobile-toc__menu a:active {
+      color: var(--color-accent);
+    }
+
+    .t-hero {
+      padding-inline: 20px;
+    }
+    .t-hero__box {
+      padding: 36px 18px 0 18px;
+      min-height: auto;
+    }
+    .t-hero__grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      min-height: auto;
+    }
+    .t-hero__left {
+      padding-top: 0;
+      padding-bottom: 0;
+      min-height: auto;
+      gap: 20px;
+    }
+    .t-hero__display {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      background-color: #ffffff;
+      border-radius: 50px;
+      padding: 10px 18px;
+      width: fit-content;
+      max-width: 100%;
+      margin-inline: auto;
+    }
+    .t-hero__row1,
+    .t-hero__row2 {
+      margin: 0;
+    }
+    .t-hero__pill1,
+    .t-hero__pill2 {
+      font-size: clamp(19px, 5.4vw, 30px);
+      line-height: 1.1;
+      padding: 0;
+      margin-left: 0;
+      background: transparent;
+      border-radius: 0;
+      white-space: nowrap;
+    }
+    .t-hero__pill2 {
+      margin-left: 0.25em;
+    }
+    .t-hero__subblock {
+      text-align: center;
+    }
+    .t-hero__kicker {
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .t-hero__slogan {
+      font-size: 22px;
+      line-height: 28px;
+      max-width: 100%;
+      margin-inline: auto;
+    }
+    .t-hero__photo {
+      min-height: 260px;
+      height: 260px;
+      border-radius: 26px;
+      padding: 0;
+    }
+    .t-hero__cta-pill {
+      display: none;
+    }
+    .video-strip__grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .faq-section {
+      padding-block: 65px 40px;
+    }
+    .faq-section__decore {
+      width: 214px;
+      height: 142px;
+      left: -126px;
+      top: 0;
+      opacity: 0.7;
+    }
+    .faq-section__head {
+      margin-bottom: 28px;
+    }
+    .faq-section__title {
+      font-size: 32px;
+      line-height: 36px;
+    }
+    .faq-item__q {
+      grid-template-columns: 40px 1fr 22px;
+      font-size: 18px;
+      line-height: 24px;
+      padding: 22px 0;
+    }
+    .faq-item__num {
+      font-size: 16px;
+    }
+    .faq-item__a {
+      padding: 0 0 22px 40px;
+      font-size: 14.5px;
+      line-height: 23px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .quick-info {
+      padding-block: 36px;
+    }
+    .quick-info__box {
+      padding: 24px 18px;
+    }
+    .sub-treatments {
+      padding-block: 48px;
+    }
+    .sub-treatments__heading {
+      margin-bottom: 28px;
+    }
+    .sub-treatments__grid,
+    .sub-treatments__grid--3 {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .st-card {
+      min-height: auto;
+      padding: 10px 10px 14px 10px;
+      border-radius: 18px;
+    }
+    .st-card__img {
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .st-card__body {
+      padding: 0 4px;
+    }
+    .st-card__title {
+      font-size: 14.5px;
+      line-height: 18.5px;
+      margin-bottom: 6px;
+    }
+    .st-card__desc {
+      font-size: 12px;
+      line-height: 17px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .st-card__footer {
+      margin-top: 10px;
+      padding: 10px 4px 0 4px;
+    }
+    .st-card__cta {
+      font-size: 12px;
+    }
+    .st-card__arrow {
+      width: 26px;
+      height: 26px;
+    }
+    .st-card__arrow svg {
+      width: 12px;
+      height: 12px;
+    }
+    .clinical-article {
+      padding-top: 40px;
+    }
+    .c-block,
+    .video-strip {
+      padding-block: 28px;
+    }
+    .refs-section {
+      padding-bottom: 60px;
+    }
+  }
+</style>

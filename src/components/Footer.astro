@@ -1,0 +1,336 @@
+---
+const col1Treatments = [
+  { label: 'Periodontoloji', href: '/periodontoloji' },
+  { label: 'Estetik Diş Hekimliği', href: '/estetik-dis-hekimligi' },
+  { label: 'Dental İmplant', href: '/dental-implant' },
+  { label: 'Ortodonti', href: '/ortodonti-ve-seffaf-plaklar' },
+  { label: 'Endodonti', href: '/endodonti-ve-konservatif' },
+];
+
+const col2Treatments = [
+  { label: 'Pedodonti', href: '/pedodonti-ve-koruyucu-dis' },
+  { label: 'Protetik Diş Tedavileri', href: '/protetik-dis-tedavileri' },
+  { label: 'Diş Dolguları', href: '/dis-dolgusu' },
+  { label: 'Ağız ve Çene Cerrahisi', href: '/implantoloji-ve-cerrahi' },
+  { label: 'Tüm Tedaviler', href: '/cankaya-dis-hizmetleri' },
+];
+---
+
+<footer class="site-footer" id="iletisim">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-footer__logo" aria-label="Birim Dent">
+          <img src="/images/birim-dent-logo-beyaz-retina.webp" alt="Birim Dent" width="173" height="30" />
+        </a>
+        <p class="site-footer__bio">
+          Ankara Çankaya’da ileri teknoloji ve uzman hekim kadrosuyla kişiye özel modern diş hekimliği
+          hizmetleri sunmaktadır. Sağlıklı, estetik ve kalıcı gülüşler için etik, güvenilir ve hasta
+          odaklı tedavi yaklaşımını benimsiyoruz.
+        </p>
+        <a
+          href="https://www.instagram.com/birimdent/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="site-footer__social"
+          aria-label="Birim Dent Instagram"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+      </div>
+
+      <div class="site-footer__col">
+        <h6 class="site-footer__heading">Tedaviler</h6>
+        <ul class="site-footer__list">
+          {col1Treatments.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h6 class="site-footer__heading site-footer__heading--dash">-</h6>
+        <ul class="site-footer__list">
+          {col2Treatments.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h6 class="site-footer__heading">İletişim</h6>
+        <ul class="site-footer__list site-footer__contact">
+          <li><a href="mailto:info@birimdent.com">info@birimdent.com</a></li>
+          <li><a href="tel:+903124860360">0 (312) 486 03 60</a></li>
+          <li><a href="tel:+905424860390">0 (542) 486 03 90</a></li>
+          <li class="site-footer__address">
+            <a href="https://maps.app.goo.gl/XZ7pqz2MHW2eQxY36" target="_blank" rel="noopener noreferrer">
+              Mustafa Kemal, 2139. Sk.<br />No:2/14 06510<br />Çankaya/Ankara
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__disclaimer">
+        <strong>Tıbbi Bilgilendirme:</strong> Bu web sitesindeki içerikler yalnızca hasta bilgilendirme
+        amaçlıdır; tanı, teşhis veya tedavi yerine geçmez. Kesin değerlendirme için mutlaka diş hekimi
+        muayenesi gereklidir.
+      </p>
+
+      <div class="site-footer__meta-row">
+        <div class="site-footer__legal">
+          <p>Birim Dent &copy; 2026. Tüm Hakları Saklıdır.</p>
+          <span class="site-footer__sep" aria-hidden="true"></span>
+          <p class="site-footer__updated">
+            Son Güncelleme: <time datetime="2026-12-26">26.12.2026</time>
+          </p>
+        </div>
+
+        <div class="site-footer__right">
+          <a href="/kvkk-aydinlatma-metni" class="site-footer__kvkk">KVKK Aydınlatma Metni</a>
+          <button type="button" class="site-footer__kvkk site-footer__cookie-btn" data-open-cookie-prefs>
+            Çerez Tercihleri
+          </button>
+          <span class="site-footer__sep" aria-hidden="true"></span>
+          <a
+            href="https://dentalagency.com.tr"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="site-footer__agency"
+            aria-label="Dental Agency"
+            title="Dental Agency"
+          >
+            <img
+              src="/images/dental-agency-emblem.webp"
+              alt="Dental Agency"
+              width="134"
+              height="128"
+              loading="lazy"
+            />
+          </a>
+          <a href="#top" class="site-footer__top-btn" aria-label="Yukarı Çık">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--color-footer);
+    color: rgba(255, 255, 255, 0.72);
+    padding-top: 100px;
+    padding-bottom: 42px;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr 0.85fr 0.95fr 1fr;
+    gap: 48px;
+    padding-bottom: 84px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .site-footer__logo img {
+    width: 173px;
+    height: auto;
+    margin-bottom: 26px;
+  }
+
+  .site-footer__bio {
+    font-size: 14.5px;
+    line-height: 24px;
+    color: rgba(255, 255, 255, 0.68);
+    max-width: 390px;
+    margin-bottom: 24px;
+  }
+
+  .site-footer__social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--color-white);
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .site-footer__social:hover {
+    background-color: var(--color-accent);
+  }
+
+  .site-footer__heading {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--color-white);
+    margin-bottom: 22px;
+  }
+
+  .site-footer__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .site-footer__list a {
+    font-size: 14.5px;
+    line-height: 22px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .site-footer__list a:hover {
+    color: var(--color-accent);
+  }
+
+  .site-footer__address {
+    margin-top: 6px;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 24px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  .site-footer__disclaimer {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.54);
+  }
+
+  .site-footer__disclaimer strong {
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 600;
+  }
+
+  .site-footer__meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__legal {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .site-footer__legal p {
+    margin: 0;
+  }
+
+  .site-footer__updated time {
+    color: rgba(255, 255, 255, 0.82);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-footer__sep {
+    display: inline-block;
+    width: 1px;
+    height: 14px;
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .site-footer__right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 18px;
+  }
+
+  .site-footer__kvkk {
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .site-footer__kvkk:hover {
+    color: var(--color-accent);
+  }
+
+  .site-footer__cookie-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .site-footer__agency {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.82;
+    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+
+  .site-footer__agency:hover {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .site-footer__agency img {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .site-footer__top-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-white);
+  }
+
+  .site-footer__top-btn:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  @media (max-width: 1024px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 36px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .site-footer {
+      padding-top: 65px;
+      padding-bottom: 32px;
+    }
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding-bottom: 48px;
+    }
+    .site-footer__heading--dash {
+      display: none;
+    }
+  }
+</style>

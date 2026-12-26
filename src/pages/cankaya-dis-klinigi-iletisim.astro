@@ -1,0 +1,586 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const treatmentOptions = [
+  'Dental İmplant',
+  'Estetik Diş Hekimliği',
+  'Porselen Lamina',
+  'Diş Beyazlatma',
+  'Şeffaf Plak Tedavisi',
+  'Ortodonti',
+  'Kanal Tedavisi',
+  'Diş Eti Tedavisi (Periodontoloji)',
+  'Çocuk Diş Hekimliği (Pedodonti)',
+  'Diş Dolgusu & Restoratif',
+  'Protetik Diş Tedavisi',
+  'Genel Muayene',
+];
+---
+
+<BaseLayout
+  title="Çankaya Diş Kliniği İletişim & Randevu | Birim Dent Ankara"
+  description="Birim Dent Ağız ve Diş Sağlığı Polikliniği iletişim, adres, yol tarifi, çalışma saatleri ve online randevu talebi — Mustafa Kemal Mah. 2139. Cad. 2/14 Çankaya, Ankara."
+  headerVariant="dark"
+  activePath="/cankaya-dis-klinigi-iletisim"
+>
+  <!-- TOP GOOGLE MAPS EMBED -->
+  <section class="contact-map" aria-label="Birim Dent Konum Haritası">
+    <div class="contact-map__wrap">
+      <iframe
+        src="https://maps.google.com/maps?q=Mustafa%20Kemal%2C%202139.%20Sk.%20No%3A2%2F14%2006510%20%C3%87ankaya%2FAnkara&t=m&z=17&output=embed&iwloc=near"
+        title="Mustafa Kemal, 2139. Sk. No:2/14 06510 Çankaya/Ankara"
+        aria-label="Mustafa Kemal, 2139. Sk. No:2/14 06510 Çankaya/Ankara"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </section>
+
+  <!-- 2-COLUMN CONTACT INFO + APPOINTMENT FORM -->
+  <section class="contact-main">
+    <div class="container">
+      <span class="contact-eyebrow">İLETİŞİM &amp; RANDEVU</span>
+
+      <div class="contact-grid">
+        <!-- LEFT COLUMN -->
+        <div class="contact-info">
+          <h1 class="contact-title">
+            Sorularınız mı var?<br />Bize Ulaşın!
+          </h1>
+          <p class="contact-lead">
+            Sağlıklı ve estetik bir gülüşe kavuşmak, detaylı muayene olmak veya tedavi randevusu
+            oluşturmak için bizimle iletişime geçebilirsiniz. Uzman hekim kadromuzla Çankaya’da
+            hizmetinizdeyiz.
+          </p>
+
+          <hr class="contact-divider" />
+
+          <div class="contact-details">
+            <div class="contact-detail">
+              <h4 class="contact-detail__heading">Telefon</h4>
+              <span class="contact-detail__sub">Randevu / Bilgi</span>
+              <a href="tel:+903124860360" class="contact-detail__val">0 (312) 486 03 60</a>
+              <a href="tel:+905424860390" class="contact-detail__val">0(542) 486 03 90</a>
+            </div>
+
+            <div class="contact-detail">
+              <h4 class="contact-detail__heading">Adres</h4>
+              <p class="contact-detail__sub">
+                Mustafa Kemal Mahallesi 2139. Cadde 2/14<br />
+                Çankaya, Ankara PK. 06530
+              </p>
+              <a
+                href="https://maps.google.com/?q=Mustafa+Kemal+2139.+Sk.+No:2/14+06510+Cankaya+Ankara"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-detail__maplink"
+              >
+                Haritada Gör <span>&rarr;</span>
+              </a>
+            </div>
+
+            <div class="contact-detail">
+              <h4 class="contact-detail__heading">E-posta</h4>
+              <span class="contact-detail__sub">Genel Sorular</span>
+              <a href="mailto:birimdent@gmail.com" class="contact-detail__val">birimdent@gmail.com</a>
+            </div>
+
+            <div class="contact-detail">
+              <h4 class="contact-detail__heading">Çalışma Saatleri</h4>
+              <span class="contact-detail__val">Pazartesi - Cuma : 9:00/18:00</span>
+              <span class="contact-detail__val">Cumartesi : 10:00/15:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: APPOINTMENT FORM CARD -->
+        <div class="contact-card">
+          <form class="cform" id="contact-appointment-form" novalidate>
+            <div class="cform__grid">
+              <div class="cform__field">
+                <label class="cform__label" for="cf-name">
+                  Adınız Soyadınız <span class="cform__req">*</span>
+                </label>
+                <input
+                  id="cf-name"
+                  name="mf-name"
+                  type="text"
+                  class="cform__input"
+                  placeholder="Adınız ve soyadınız"
+                  required
+                />
+              </div>
+
+              <div class="cform__field">
+                <label class="cform__label" for="cf-phone">
+                  Telefon Numaranız <span class="cform__req">*</span>
+                </label>
+                <input
+                  id="cf-phone"
+                  name="mf-phone"
+                  type="tel"
+                  class="cform__input"
+                  placeholder="05XX XXX XX XX"
+                  required
+                />
+              </div>
+
+              <div class="cform__field">
+                <label class="cform__label" for="cf-email">E-posta Adresiniz</label>
+                <input
+                  id="cf-email"
+                  name="mf-email"
+                  type="email"
+                  class="cform__input"
+                  placeholder="ornek@eposta.com"
+                />
+              </div>
+
+              <div class="cform__field">
+                <label class="cform__label" for="cf-treatment">İlgilendiğiniz Tedavi</label>
+                <select id="cf-treatment" name="mf-treatment" class="cform__input cform__select">
+                  <option value="">Seçiniz (isteğe bağlı)</option>
+                  {treatmentOptions.map((opt) => (
+                    <option value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div class="cform__field">
+                <label class="cform__label" for="cf-date">Tercih Ettiğiniz Tarih</label>
+                <input
+                  id="cf-date"
+                  name="mf-date"
+                  type="date"
+                  class="cform__input"
+                  placeholder="Tarih seçiniz"
+                />
+              </div>
+
+              <div class="cform__field">
+                <label class="cform__label" for="cf-message">Size nasıl yardımcı olabiliriz?</label>
+                <textarea
+                  id="cf-message"
+                  name="mf-message"
+                  rows="4"
+                  class="cform__input cform__textarea"
+                  placeholder="Kısaca paylaşabilirsiniz..."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="cform__kvkk">
+              <div class="cform__kvkk-label">
+                <a href="/kvkk-aydinlatma-metni" style="color:inherit; text-decoration:underline; text-underline-offset:3px;">KVKK ONAY</a> <span class="cform__req">*</span>
+              </div>
+              <label class="cform__check">
+                <input type="checkbox" id="cf-kvkk" name="mf-gdpr-consent" required />
+                <span>
+                  <a href="/kvkk-aydinlatma-metni" target="_blank" style="color:#031B4E; font-weight:600; text-decoration:underline;">KVKK Aydınlatma Metni</a> kapsamında iletişim bilgilerimin randevu talebimin değerlendirilmesi ve benimle iletişime
+                  geçilmesi amacıyla işlenmesini kabul ediyorum.
+                </span>
+              </label>
+            </div>
+
+            <div class="cform__error" id="cf-error" hidden></div>
+            <div class="cform__success" id="cf-success" hidden>
+              Randevu talebiniz alındı. Kliniğimiz en kısa sürede sizinle iletişime geçecektir.
+            </div>
+
+            <div class="cform__actions">
+              <button type="submit" class="cform__submit">Randevu Talebini Gönder</button>
+            </div>
+
+            <p class="cform__disclaimer">
+              Randevu tarihi, klinik tarafından teyit edilene kadar kesinleşmez. Acil sağlık
+              durumlarında doğrudan sağlık kuruluşuna başvurun.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-appointment-form') as HTMLFormElement | null;
+  const errBox = document.getElementById('cf-error');
+  const okBox = document.getElementById('cf-success');
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (errBox) errBox.hidden = true;
+    if (okBox) okBox.hidden = true;
+
+    const name = (document.getElementById('cf-name') as HTMLInputElement)?.value.trim();
+    const phone = (document.getElementById('cf-phone') as HTMLInputElement)?.value.trim();
+    const kvkk = (document.getElementById('cf-kvkk') as HTMLInputElement)?.checked;
+
+    if (!name) {
+      if (errBox) {
+        errBox.textContent = 'Lütfen adınızı ve soyadınızı giriniz.';
+        errBox.hidden = false;
+      }
+      return;
+    }
+    if (!phone) {
+      if (errBox) {
+        errBox.textContent = 'Lütfen telefon numaranızı giriniz.';
+        errBox.hidden = false;
+      }
+      return;
+    }
+    if (!kvkk) {
+      if (errBox) {
+        errBox.textContent = 'Lütfen KVKK aydınlatma metnini onaylayınız.';
+        errBox.hidden = false;
+      }
+      return;
+    }
+
+    if (okBox) okBox.hidden = false;
+    form.reset();
+  });
+</script>
+
+<style>
+  /* ================= MAP ================= */
+  .contact-map {
+    background-color: #ffffff;
+    padding: 0 10px;
+  }
+
+  .contact-map__wrap {
+    max-width: 1420px;
+    margin: 0 auto;
+    height: 460px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #eef4f8;
+  }
+
+  .contact-map__wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* ================= MAIN 2-COLUMN ================= */
+  .contact-main {
+    background-color: #ffffff;
+    padding: 64px 0 96px;
+  }
+
+  .contact-eyebrow {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-navy);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 64px;
+    align-items: start;
+  }
+
+  .contact-title {
+    font-family: var(--font-heading);
+    font-size: 48px;
+    line-height: 1.11;
+    font-weight: 500;
+    color: var(--color-navy);
+    margin: 0 0 24px 0;
+  }
+
+  .contact-lead {
+    font-size: 15.5px;
+    line-height: 1.65;
+    font-weight: 600;
+    color: var(--color-navy);
+    max-width: 510px;
+    margin: 0;
+  }
+
+  .contact-divider {
+    border: none;
+    border-top: 1px solid #dfe9f0;
+    margin: 42px 0 38px;
+  }
+
+  .contact-details {
+    display: grid;
+    grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr);
+    gap: 40px 28px;
+  }
+
+  .contact-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .contact-detail__heading {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--color-navy);
+    margin: 0 0 6px 0;
+  }
+
+  .contact-detail__sub {
+    font-size: 15px;
+    line-height: 1.55;
+    color: #86898c;
+    margin: 0 0 4px 0;
+  }
+
+  .contact-detail__val {
+    font-size: 15.5px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--color-navy);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  a.contact-detail__val:hover {
+    color: var(--color-accent);
+  }
+
+  .contact-detail__maplink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--color-navy);
+    text-decoration: none;
+    margin-top: 4px;
+    transition: color 0.2s var(--ease), gap 0.2s var(--ease);
+  }
+
+  .contact-detail__maplink:hover {
+    color: var(--color-accent);
+    gap: 10px;
+  }
+
+  /* ================= RIGHT FORM CARD ================= */
+  .contact-card {
+    background-color: #ffffff;
+    border: 1px solid #e6eef5;
+    border-radius: 20px;
+    padding: 38px 36px;
+    box-shadow: 0 12px 36px rgba(3, 27, 78, 0.05);
+  }
+
+  .cform__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 18px;
+  }
+
+  .cform__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cform__label {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+
+  .cform__req {
+    color: #ef4444;
+  }
+
+  .cform__input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    background-color: #f7f9fb;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--color-navy);
+    outline: none;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+
+  .cform__input::placeholder {
+    color: #9ca3af;
+  }
+
+  .cform__input:focus {
+    background-color: #ffffff;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(82, 176, 205, 0.14);
+  }
+
+  .cform__select {
+    background-color: #ffffff;
+    cursor: pointer;
+  }
+
+  .cform__textarea {
+    height: auto;
+    min-height: 112px;
+    padding: 12px 14px;
+    resize: vertical;
+  }
+
+  .cform__kvkk {
+    margin-top: 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .cform__kvkk-label {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-navy);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  .cform__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .cform__check input {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: #3b82f6;
+  }
+
+  .cform__error {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .cform__success {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .cform__actions {
+    margin-top: 24px;
+  }
+
+  .cform__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #3b82f6;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.28);
+    transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+
+  .cform__submit:hover {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+  }
+
+  .cform__disclaimer {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #86898c;
+    margin: 18px 0 0 0;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 960px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .contact-map {
+      padding: 0 12px;
+    }
+
+    .contact-map__wrap {
+      height: 310px;
+    }
+
+    .contact-main {
+      padding: 36px 0 72px;
+    }
+
+    .contact-title {
+      font-size: 34px;
+      margin-bottom: 18px;
+    }
+
+    .contact-divider {
+      margin: 28px 0 26px;
+    }
+
+    .contact-details {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .contact-card {
+      padding: 26px 20px;
+      border-radius: 16px;
+    }
+
+    .cform__grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .cform__kvkk {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cform__submit {
+      width: 100%;
+    }
+  }
+</style>

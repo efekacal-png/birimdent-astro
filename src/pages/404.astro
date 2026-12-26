@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Sayfa Bulunamadı | Birim Dent Ankara"
+  description="Aradığınız sayfa bulunamadı. Birim Dent Ağız ve Diş Sağlığı Polikliniği anasayfasına dönebilirsiniz."
+  headerVariant="dark"
+  activePath=""
+  noindex={true}
+>
+  <section class="notfound">
+    <div class="container">
+      <div class="notfound__box">
+        <span class="notfound__code" aria-hidden="true">404</span>
+        <p class="notfound__lead">
+          Yanlış yere tıklamış olabilirsiniz ama doğru gülüş için hâlâ doğru adrestesiniz.
+        </p>
+        <h1 class="notfound__title">
+          Eyvah! Aradığınız sayfada <span class="notfound__accent">çürük</span> çıktı.
+        </h1>
+
+        <div class="notfound__actions">
+          <a href="/" class="notfound__btn">
+            Aramanıza devam etmek için Ana Sayfa’ya Dönün
+          </a>
+        </div>
+
+        <nav class="notfound__links" aria-label="Hızlı Bağlantılar">
+          <a href="/cankaya-dis-hizmetleri">Tedaviler</a>
+          <span aria-hidden="true">&bull;</span>
+          <a href="/cankaya-dis-klinigi-birim-dent">Hakkımızda</a>
+          <span aria-hidden="true">&bull;</span>
+          <a href="/cankaya-dis-sagligi-rehberi">Blog</a>
+          <span aria-hidden="true">&bull;</span>
+          <a href="/cankaya-dis-klinigi-iletisim">İletişim</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    background-color: #ffffff;
+    padding: 96px 0 120px;
+    min-height: 68vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .notfound__box {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+    background-color: #f5f9fc;
+    border: 1px solid #dfe9f0;
+    border-radius: 30px;
+    padding: 64px 48px;
+  }
+
+  .notfound__code {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-size: 92px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: rgba(3, 27, 78, 0.12);
+    margin-bottom: 18px;
+  }
+
+  .notfound__lead {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: #64748b;
+    margin: 0 0 16px 0;
+  }
+
+  .notfound__title {
+    font-family: var(--font-heading);
+    font-size: 46px;
+    line-height: 1.15;
+    font-weight: 500;
+    color: var(--color-navy);
+    margin: 0 0 34px 0;
+  }
+
+  .notfound__accent {
+    color: var(--color-accent);
+  }
+
+  .notfound__actions {
+    margin-bottom: 28px;
+  }
+
+  .notfound__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-navy);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: 15.5px;
+    font-weight: 500;
+    padding: 16px 32px;
+    border-radius: 30px;
+    text-decoration: none;
+    transition: background-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+
+  .notfound__btn:hover {
+    background-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+
+  .notfound__links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14.5px;
+    color: #94a3b8;
+  }
+
+  .notfound__links a {
+    color: var(--color-navy);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .notfound__links a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 767px) {
+    .notfound {
+      padding: 48px 0 80px;
+    }
+
+    .notfound__box {
+      padding: 44px 22px;
+      border-radius: 22px;
+    }
+
+    .notfound__code {
+      font-size: 68px;
+    }
+
+    .notfound__title {
+      font-size: 30px;
+      margin-bottom: 26px;
+    }
+
+    .notfound__btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 14.5px;
+    }
+  }
+</style>

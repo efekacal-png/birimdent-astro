@@ -1,0 +1,195 @@
+---
+import blogPosts from '../data/blog-posts.json';
+
+interface Props {
+  mode?: 'archive' | 'post';
+}
+
+const { mode = 'archive' } = Astro.props;
+const recentPosts = blogPosts.slice(0, 4);
+---
+
+<aside class="blog-sidebar" aria-label="Blog Kenar Çubuğu">
+  <div class="blog-widget blog-widget--search">
+    <h3 class="blog-widget__title">Arama</h3>
+    <form
+      class="blog-search-form"
+      action="/cankaya-dis-sagligi-rehberi"
+      method="get"
+      data-blog-search-form
+      data-search-mode={mode}
+    >
+      <span class="blog-search-form__icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input
+        type="search"
+        name="q"
+        class="blog-search-form__input"
+        placeholder="Aranacak Metni Yazıp Enter a Basınız"
+        aria-label="Blog yazılarında ara"
+        data-blog-search
+        autocomplete="off"
+      />
+    </form>
+  </div>
+
+  <div class="blog-widget blog-widget--recent">
+    <h3 class="blog-widget__title">Son Yazılar</h3>
+    <div class="blog-recent-list">
+      {recentPosts.map((post) => (
+        <a href={post.href} class="blog-recent-item">
+          <div class="blog-recent-item__thumb">
+            <img
+              src={post.image}
+              alt={post.title}
+              width="82"
+              height="82"
+              loading="eager"
+            />
+          </div>
+          <span class="blog-recent-item__title">{post.title}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</aside>
+
+<script>
+  document.querySelectorAll('[data-blog-search-form]').forEach((form) => {
+    const mode = form.getAttribute('data-search-mode');
+    const input = form.querySelector<HTMLInputElement>('[data-blog-search]');
+    if (!input) return;
+
+    if (mode === 'post') {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = input.value.trim();
+        window.location.href = q
+          ? `/cankaya-dis-sagligi-rehberi?q=${encodeURIComponent(q)}`
+          : '/cankaya-dis-sagligi-rehberi';
+      });
+    }
+  });
+</script>
+
+<style>
+  .blog-sidebar {
+    position: sticky;
+    top: 108px;
+    align-self: start;
+    width: 370px;
+    padding-left: 40px;
+    border-left: 1px solid #dfe9f0;
+  }
+
+  .blog-widget__title {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-navy);
+    margin: 0 0 18px 0;
+  }
+
+  .blog-widget--recent {
+    margin-top: 42px;
+  }
+
+  .blog-widget--recent .blog-widget__title {
+    margin-bottom: 22px;
+  }
+
+  .blog-search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 20px;
+    background-color: #ffffff;
+    border: 1px solid #dfe9f0;
+    border-radius: 30px;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+
+  .blog-search-form:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(82, 176, 205, 0.14);
+  }
+
+  .blog-search-form__icon {
+    display: inline-flex;
+    align-items: center;
+    color: #86898c;
+    flex-shrink: 0;
+  }
+
+  .blog-search-form__input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--color-navy);
+  }
+
+  .blog-search-form__input::placeholder {
+    color: #9ca3af;
+  }
+
+  .blog-recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .blog-recent-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    text-decoration: none;
+  }
+
+  .blog-recent-item__thumb {
+    width: 82px;
+    height: 82px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: #f5f9fc;
+  }
+
+  .blog-recent-item__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .blog-recent-item:hover .blog-recent-item__thumb img {
+    transform: scale(1.06);
+  }
+
+  .blog-recent-item__title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--color-navy);
+    transition: color 0.2s var(--ease);
+  }
+
+  .blog-recent-item:hover .blog-recent-item__title {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 1024px) {
+    .blog-sidebar {
+      display: none;
+    }
+  }
+</style>

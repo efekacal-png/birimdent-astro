@@ -1,0 +1,1133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogSidebar from './BlogSidebar.astro';
+import blogPosts from '../data/blog-posts.json';
+
+interface BlockSection {
+  type: 'section';
+  id: string;
+  heading: string;
+  html: string;
+}
+
+interface BlockFigure {
+  type: 'figure';
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+interface BlockDivider {
+  type: 'divider';
+}
+
+interface BlockFaq {
+  type: 'faq';
+  id: string;
+  heading: string;
+  items: { question: string; answerHtml: string }[];
+}
+
+interface BlockReviewCard {
+  type: 'reviewCard';
+  initials: string;
+  title: string;
+  doctor: string;
+  note: string;
+  ctaPrompt: string;
+  ctaText: string;
+  ctaHref: string;
+}
+
+type PostBlock = BlockSection | BlockFigure | BlockDivider | BlockFaq | BlockReviewCard;
+
+export interface BlogPostData {
+  id: number;
+  slug: string;
+  title: string;
+  seoTitle: string;
+  metaDescription: string;
+  heroImage: string;
+  categories: string[];
+  dateDisplay: string;
+  dateIso: string;
+  summaryBox: {
+    title: string;
+    html: string;
+  } | null;
+  blocks: PostBlock[];
+  prevPost: {
+    title: string;
+    dateDisplay: string;
+    href: string;
+  } | null;
+  nextPost?: {
+    title: string;
+    dateDisplay: string;
+    href: string;
+  } | null;
+  relatedSlugs: string[];
+}
+
+interface Props {
+  post: BlogPostData;
+}
+
+const { post } = Astro.props;
+
+const tocItems = post.blocks
+  .filter((b): b is BlockSection | BlockFaq => b.type === 'section' || b.type === 'faq')
+  .map((b) => ({ id: b.id, label: b.heading }));
+
+const relatedPosts = post.relatedSlugs
+  .map((slug) => blogPosts.find((p) => p.slug === slug))
+  .filter((p): p is (typeof blogPosts)[number] => Boolean(p));
+
+const shareUrl = `https://birimdent.com/${post.slug}/`;
+const encodedUrl = encodeURIComponent(shareUrl);
+const encodedTitle = encodeURIComponent(post.title);
+
+const SITE = 'https://birimdent.com';
+const stripTags = (html = '') => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const faqBlock = post.blocks.find((b): b is BlockFaq => b.type === 'faq');
+
+const schemaNodes: Record<string, unknown>[] = [
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${shareUrl}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Anasayfa', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/cankaya-dis-sagligi-rehberi/` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: shareUrl },
+    ],
+  },
+  {
+    '@type': 'BlogPosting',
+    '@id': `${shareUrl}#article`,
+    mainEntityOfPage: { '@id': `${shareUrl}#webpage` },
+    headline: post.title,
+    description: post.metaDescription,
+    image: `${SITE}${post.heroImage}`,
+    datePublished: post.dateIso,
+    dateModified: '2026-12-26',
+    inLanguage: 'tr-TR',
+    author: { '@id': `${SITE}/#founder` },
+    reviewedBy: { '@id': `${SITE}/#founder` },
+    publisher: { '@id': `${SITE}/#clinic` },
+  },
+];
+
+if (faqBlock && faqBlock.items.length > 0) {
+  schemaNodes.push({
+    '@type': 'FAQPage',
+    '@id': `${shareUrl}#faq`,
+    mainEntity: faqBlock.items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: stripTags(item.answerHtml),
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={post.seoTitle}
+  description={post.metaDescription}
+  headerVariant="light"
+  activePath="/cankaya-dis-sagligi-rehberi"
+  ogImage={post.heroImage}
+  ogType="article"
+  schemaNodes={schemaNodes}
+>
+  <!-- FULL-BLEED POST HERO -->
+  <section
+    class="bpost-hero"
+    style={`background-image: url('${post.heroImage}');`}
+    id="top"
+  >
+    <div class="bpost-hero__overlay"></div>
+    <div class="bpost-hero__inner">
+      <div class="bpost-hero__cats">
+        {post.categories.map((cat) => (
+          <span class="bpost-hero__cat">{cat}</span>
+        ))}
+      </div>
+      <h1 class="bpost-hero__title">{post.title}</h1>
+      <time class="bpost-hero__date" datetime={post.dateIso}>{post.dateDisplay}</time>
+    </div>
+  </section>
+
+  <!-- MOBILE STICKY COLLAPSIBLE TOC -->
+  {tocItems.length > 0 && (
+    <div class="bpost-mobile-toc-wrap">
+      <details class="bpost-mobile-toc" id="bpost-mobile-toc">
+        <summary class="bpost-mobile-toc__summary">
+          <span class="bpost-mobile-toc__label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            İçindekiler
+          </span>
+          <svg class="bpost-mobile-toc__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </summary>
+        <nav class="bpost-mobile-toc__list" aria-label="Yazı İçindekiler">
+          {tocItems.map((item) => (
+            <a href={`#${item.id}`} class="bpost-mobile-toc__link">{item.label}</a>
+          ))}
+        </nav>
+      </details>
+    </div>
+  )}
+
+  <!-- 2-COLUMN ARTICLE + SIDEBAR -->
+  <section class="bpost-body">
+    <div class="container">
+      <div class="bpost-layout">
+        <article class="bpost-article">
+          {post.summaryBox && (
+            <div class="bpost-summary">
+              <h3 class="bpost-summary__title">{post.summaryBox.title}</h3>
+              <div class="bpost-summary__text" set:html={post.summaryBox.html} />
+            </div>
+          )}
+
+          {post.blocks.map((block) => {
+            if (block.type === 'section') {
+              return (
+                <section class="bpost-sec" id={block.id}>
+                  <h2 class="bpost-sec__title">{block.heading}</h2>
+                  <div class="bpost-sec__content" set:html={block.html} />
+                </section>
+              );
+            }
+            if (block.type === 'figure') {
+              return (
+                <figure class="bpost-figure">
+                  <div class="bpost-figure__frame">
+                    <img
+                      src={block.src}
+                      alt={block.alt}
+                      width="1200"
+                      height="675"
+                      loading="eager"
+                    />
+                  </div>
+                  {block.caption && (
+                    <figcaption class="bpost-figure__cap">{block.caption}</figcaption>
+                  )}
+                </figure>
+              );
+            }
+            if (block.type === 'divider') {
+              return <hr class="bpost-divider" />;
+            }
+            if (block.type === 'faq') {
+              return (
+                <section class="bpost-sec bpost-faq" id={block.id}>
+                  <h2 class="bpost-sec__title">{block.heading}</h2>
+                  <div class="bpost-faq__list" data-bpost-faq>
+                    {block.items.map((item, idx) => (
+                      <div class={`bpost-faq__item ${idx === 0 ? 'is-open' : ''}`}>
+                        <button
+                          type="button"
+                          class="bpost-faq__btn"
+                          aria-expanded={idx === 0 ? 'true' : 'false'}
+                          data-faq-trigger
+                        >
+                          <span class="bpost-faq__q">{item.question}</span>
+                          <span class="bpost-faq__icon" aria-hidden="true">
+                            <svg class="icon-plus" width="12" height="12" viewBox="0 0 11 11" fill="currentColor">
+                              <path d="M4.8,4.8V0h1.3v4.8H11v1.3H6.2V11H4.8V6.2H0V4.8H4.8z" />
+                            </svg>
+                            <svg class="icon-minus" width="12" height="12" viewBox="0 0 11 11" fill="currentColor">
+                              <path d="M0,4.8l11,0v1.3H0L0,4.8z" />
+                            </svg>
+                          </span>
+                        </button>
+                        <div class="bpost-faq__panel">
+                          <div class="bpost-faq__answer" set:html={item.answerHtml} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            }
+            if (block.type === 'reviewCard') {
+              return (
+                <div class="bpost-review">
+                  <div class="bpost-review__top">
+                    <div class="bpost-review__avatar" aria-hidden="true">{block.initials}</div>
+                    <div class="bpost-review__info">
+                      <h4 class="bpost-review__title">{block.title}</h4>
+                      <p class="bpost-review__doctor">{block.doctor}</p>
+                      <p class="bpost-review__note">{block.note}</p>
+                    </div>
+                  </div>
+                  <div class="bpost-review__bottom">
+                    <span class="bpost-review__prompt">{block.ctaPrompt}</span>
+                    <a href={block.ctaHref} class="bpost-review__cta">{block.ctaText}</a>
+                  </div>
+                </div>
+              );
+            }
+            return null;
+          })}
+
+          <!-- SOCIAL SHARE ROW -->
+          <div class="bpost-share">
+            <a
+              href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bpost-share__btn bpost-share__btn--x"
+              aria-label="X ile paylaş"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </a>
+            <a
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bpost-share__btn bpost-share__btn--fb"
+              aria-label="Facebook ile paylaş"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2V11H7.7v3h2.6v8h3.2z" />
+              </svg>
+            </a>
+            <a
+              href={`mailto:?subject=${encodedTitle}&body=${encodedUrl}`}
+              class="bpost-share__btn bpost-share__btn--mail"
+              aria-label="E-posta ile paylaş"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </a>
+            <button
+              type="button"
+              class="bpost-share__btn bpost-share__btn--copy"
+              id="bpost-copy-link"
+              aria-label="Bağlantıyı kopyala"
+              title="Bağlantıyı kopyala"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </button>
+            <span class="bpost-share__toast" id="bpost-copy-toast" aria-live="polite"></span>
+          </div>
+
+          <!-- PREV / NEXT POST NAVIGATION -->
+          {(post.prevPost || post.nextPost) && (
+            <nav class="bpost-nav" aria-label="Yazı Gezinmesi">
+              {post.prevPost ? (
+                <a href={post.prevPost.href} class="bpost-nav__link">
+                  <span class="bpost-nav__kicker">&lsaquo; ÖNCEKİ</span>
+                  <span class="bpost-nav__title">{post.prevPost.title}</span>
+                  <span class="bpost-nav__date">{post.prevPost.dateDisplay}</span>
+                </a>
+              ) : (
+                <span></span>
+              )}
+              {post.nextPost && (
+                <a href={post.nextPost.href} class="bpost-nav__link bpost-nav__link--next">
+                  <span class="bpost-nav__kicker">SONRAKİ &rsaquo;</span>
+                  <span class="bpost-nav__title">{post.nextPost.title}</span>
+                  <span class="bpost-nav__date">{post.nextPost.dateDisplay}</span>
+                </a>
+              )}
+            </nav>
+          )}
+
+          <!-- RELATED POSTS ("İlginizi Çekebilir") -->
+          {relatedPosts.length > 0 && (
+            <section class="bpost-related">
+              <h3 class="bpost-related__heading">İlginizi Çekebilir</h3>
+              <div class="bpost-related__grid">
+                {relatedPosts.map((rp) => (
+                  <article class="rcard">
+                    <a href={rp.href} class="rcard__media">
+                      <img
+                        src={rp.image}
+                        alt={rp.title}
+                        width="410"
+                        height="231"
+                        loading="eager"
+                      />
+                    </a>
+                    <span class="rcard__cats">{rp.categoryLabel}</span>
+                    <h4 class="rcard__heading">
+                      <a href={rp.href} class="rcard__title">{rp.title}</a>
+                    </h4>
+                    <time class="rcard__date" datetime={rp.dateIso}>{rp.dateDisplay}</time>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+
+        <BlogSidebar mode="post" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // FAQ Accordion
+  document.querySelectorAll('[data-bpost-faq]').forEach((faq) => {
+    const items = Array.from(faq.querySelectorAll('.bpost-faq__item'));
+    items.forEach((item) => {
+      const btn = item.querySelector<HTMLButtonElement>('[data-faq-trigger]');
+      btn?.addEventListener('click', () => {
+        const isOpen = item.classList.contains('is-open');
+        items.forEach((other) => {
+          other.classList.remove('is-open');
+          other.querySelector('[data-faq-trigger]')?.setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          item.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  });
+
+  // Mobile TOC close on link click
+  const mobileToc = document.getElementById('bpost-mobile-toc') as HTMLDetailsElement | null;
+  mobileToc?.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => {
+      mobileToc.open = false;
+    });
+  });
+
+  // Copy Link button
+  const copyBtn = document.getElementById('bpost-copy-link');
+  const copyToast = document.getElementById('bpost-copy-toast');
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      if (copyToast) {
+        copyToast.textContent = 'Bağlantı kopyalandı';
+        setTimeout(() => {
+          copyToast.textContent = '';
+        }, 2200);
+      }
+    } catch {
+      if (copyToast) copyToast.textContent = 'Kopyalanamadı';
+    }
+  });
+</script>
+
+<style>
+  /* ================= FULL-BLEED POST HERO ================= */
+  .bpost-hero {
+    position: relative;
+    min-height: 560px;
+    background-size: cover;
+    background-position: center center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 150px 24px 80px;
+    overflow: hidden;
+  }
+
+  .bpost-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(3, 18, 42, 0.56) 0%, rgba(3, 18, 42, 0.44) 55%, rgba(3, 18, 42, 0.62) 100%);
+    z-index: 1;
+  }
+
+  .bpost-hero__inner {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .bpost-hero__cats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .bpost-hero__cat {
+    display: inline-block;
+    background-color: var(--color-accent);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    line-height: 1.3;
+  }
+
+  .bpost-hero__title {
+    font-family: var(--font-heading);
+    font-size: 48px;
+    line-height: 1.12;
+    font-weight: 500;
+    color: #ffffff;
+    margin: 0 0 18px 0;
+  }
+
+  .bpost-hero__date {
+    display: inline-block;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  /* ================= MOBILE STICKY TOC ================= */
+  .bpost-mobile-toc-wrap {
+    display: none;
+  }
+
+  /* ================= 2-COLUMN BODY ================= */
+  .bpost-body {
+    background-color: #ffffff;
+    padding: 64px 0 110px;
+  }
+
+  .bpost-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 865px) 370px;
+    justify-content: space-between;
+    align-items: start;
+    gap: 40px;
+  }
+
+  .bpost-article {
+    min-width: 0;
+  }
+
+  /* Summary Box (matching post-8598.css 69f3518) */
+  .bpost-summary {
+    background-color: #f5f9fc;
+    border-left: 6px solid #52b0cd;
+    border-radius: 24px;
+    padding: 36px 40px;
+    margin-bottom: 32px;
+  }
+
+  .bpost-summary__title {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-navy);
+    margin: 0 0 12px 0;
+  }
+
+  .bpost-summary__text :global(p) {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #2c3e50;
+    margin: 0;
+  }
+
+  .bpost-summary__text :global(strong) {
+    color: var(--color-navy);
+  }
+
+  /* Content Sections */
+  .bpost-sec {
+    padding: 22px 0 18px;
+    scroll-margin-top: 120px;
+  }
+
+  .bpost-sec__title {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--color-navy);
+    margin: 0 0 16px 0;
+  }
+
+  .bpost-sec__content :global(p) {
+    font-size: 16px;
+    line-height: 1.75;
+    color: #4a5568;
+    margin: 0 0 16px 0;
+  }
+
+  .bpost-sec__content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .bpost-sec__content :global(ul),
+  .bpost-sec__content :global(ol) {
+    padding-left: 22px;
+    margin: 14px 0 18px;
+    color: #4a5568;
+  }
+
+  .bpost-sec__content :global(li) {
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 10px;
+  }
+
+  .bpost-sec__content :global(strong) {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+
+  .bpost-sec__content :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Clinical Comparison Table */
+  .bpost-sec__content :global(.blog-table-wrap) {
+    overflow-x: auto;
+    margin: 24px 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(3, 27, 78, 0.06);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bpost-sec__content :global(table) {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14.5px;
+    background: #ffffff;
+  }
+
+  /* Figures & Dividers */
+  .bpost-figure {
+    margin: 20px 0 12px;
+  }
+
+  .bpost-figure__frame {
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #f5f9fc;
+  }
+
+  .bpost-figure__frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .bpost-figure__cap {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #86898c;
+    margin-top: 10px;
+    text-align: left;
+  }
+
+  .bpost-divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
+  }
+
+  /* FAQ Accordion */
+  .bpost-faq__list {
+    margin-top: 10px;
+    border-top: 1px solid #dfe9f0;
+  }
+
+  .bpost-faq__item {
+    border-bottom: 1px solid #dfe9f0;
+  }
+
+  .bpost-faq__btn {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .bpost-faq__q {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-navy);
+    transition: color 0.2s var(--ease);
+  }
+
+  .bpost-faq__btn:hover .bpost-faq__q {
+    color: var(--color-accent);
+  }
+
+  .bpost-faq__icon {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  .bpost-faq__icon .icon-minus {
+    display: none;
+  }
+
+  .bpost-faq__item.is-open .bpost-faq__icon .icon-plus {
+    display: none;
+  }
+
+  .bpost-faq__item.is-open .bpost-faq__icon .icon-minus {
+    display: block;
+    color: var(--color-accent);
+  }
+
+  .bpost-faq__panel {
+    display: none;
+    padding-bottom: 20px;
+  }
+
+  .bpost-faq__item.is-open .bpost-faq__panel {
+    display: block;
+  }
+
+  .bpost-faq__answer :global(p) {
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #4a5568;
+    margin: 0;
+  }
+
+  /* Clinical Review Card (matching post-8598.css b407a33) */
+  .bpost-review {
+    border: 1px solid #dfe9f0;
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin: 28px 0 36px;
+    background-color: #ffffff;
+  }
+
+  .bpost-review__top {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .bpost-review__avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: var(--color-navy);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(3, 27, 78, 0.2);
+  }
+
+  .bpost-review__info {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .bpost-review__title {
+    margin: 0 0 4px 0;
+    color: var(--color-navy);
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .bpost-review__doctor {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .bpost-review__note {
+    margin: 8px 0 0 0;
+    font-size: 13.5px;
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  .bpost-review__bottom {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #edf2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .bpost-review__prompt {
+    font-size: 14px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  .bpost-review__cta {
+    display: inline-block;
+    background-color: var(--color-navy);
+    color: #ffffff;
+    padding: 12px 26px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .bpost-review__cta:hover {
+    background-color: var(--color-accent);
+  }
+
+  /* Social Share Row */
+  .bpost-share {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .bpost-share__btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+  }
+
+  .bpost-share__btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+  }
+
+  .bpost-share__btn--x {
+    background-color: #1f242e;
+  }
+
+  .bpost-share__btn--fb {
+    background-color: var(--color-navy);
+  }
+
+  .bpost-share__btn--mail {
+    background-color: var(--color-accent);
+  }
+
+  .bpost-share__btn--copy {
+    background-color: #f1f5f9;
+    color: var(--color-navy);
+  }
+
+  .bpost-share__toast {
+    font-size: 13px;
+    color: var(--color-accent);
+    font-weight: 500;
+    margin-left: 6px;
+  }
+
+  /* Prev / Next Post Navigation */
+  .bpost-nav {
+    border-top: 1px solid #dfe9f0;
+    border-bottom: 1px solid #dfe9f0;
+    padding: 24px 0;
+    margin: 28px 0 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .bpost-nav__link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 400px;
+    text-decoration: none;
+  }
+
+  .bpost-nav__link--next {
+    text-align: right;
+    align-items: flex-end;
+    margin-left: auto;
+  }
+
+  @media (max-width: 640px) {
+    .bpost-nav {
+      flex-direction: column;
+    }
+    .bpost-nav__link--next {
+      text-align: left;
+      align-items: flex-start;
+      margin-left: 0;
+    }
+  }
+
+  .bpost-nav__kicker {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #86898c;
+    text-transform: uppercase;
+  }
+
+  .bpost-nav__title {
+    font-family: var(--font-heading);
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--color-navy);
+    transition: color 0.2s var(--ease);
+  }
+
+  .bpost-nav__link:hover .bpost-nav__title {
+    color: var(--color-accent);
+  }
+
+  .bpost-nav__date {
+    font-size: 13px;
+    color: #acafb2;
+  }
+
+  /* Related Posts ("İlginizi Çekebilir") */
+  .bpost-related__heading {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--color-navy);
+    margin: 0 0 28px 0;
+  }
+
+  .bpost-related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 26px;
+  }
+
+  .rcard {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rcard__media {
+    display: block;
+    aspect-ratio: 410 / 231;
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background-color: #f5f9fc;
+  }
+
+  .rcard__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .rcard:hover .rcard__media img {
+    transform: scale(1.04);
+  }
+
+  .rcard__cats {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+    color: var(--color-navy);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .rcard__heading {
+    margin: 0;
+  }
+
+  .rcard__title {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 18.5px;
+    font-weight: 500;
+    line-height: 1.28;
+    color: var(--color-navy);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .rcard__title:hover {
+    color: var(--color-accent);
+  }
+
+  .rcard__date {
+    display: block;
+    font-size: 13px;
+    color: #acafb2;
+    margin-top: 8px;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1024px) {
+    .bpost-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .bpost-mobile-toc-wrap {
+      display: block;
+      position: sticky;
+      top: 70px;
+      z-index: 90;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid #dfe9f0;
+    }
+
+    .bpost-mobile-toc__summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 20px;
+      font-family: var(--font-heading);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--color-navy);
+      cursor: pointer;
+    }
+
+    .bpost-mobile-toc__summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .bpost-mobile-toc__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bpost-mobile-toc__chev {
+      transition: transform 0.2s var(--ease);
+    }
+
+    .bpost-mobile-toc[open] .bpost-mobile-toc__chev {
+      transform: rotate(180deg);
+    }
+
+    .bpost-mobile-toc__list {
+      display: flex;
+      flex-direction: column;
+      max-height: 55vh;
+      overflow-y: auto;
+      border-top: 1px solid #edf2f7;
+      padding: 6px 20px 14px;
+      background-color: #ffffff;
+    }
+
+    .bpost-mobile-toc__link {
+      padding: 9px 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+      text-decoration: none;
+    }
+
+    .bpost-mobile-toc__link:last-child {
+      border-bottom: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bpost-hero {
+      min-height: 340px;
+      padding: 105px 18px 44px;
+    }
+
+    .bpost-hero__title {
+      font-size: clamp(24px, 6.4vw, 32px);
+      line-height: 1.18;
+    }
+
+    .bpost-body {
+      padding: 32px 0 72px;
+    }
+
+    .bpost-summary {
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 24px;
+    }
+
+    .bpost-summary__title {
+      font-size: 18px;
+    }
+
+    .bpost-sec {
+      padding: 18px 0 14px;
+      scroll-margin-top: 130px;
+    }
+
+    .bpost-sec__title {
+      font-size: 22px;
+    }
+
+    .bpost-faq__q {
+      font-size: 16.5px;
+    }
+
+    .bpost-review {
+      padding: 24px 20px;
+    }
+
+    .bpost-related__grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

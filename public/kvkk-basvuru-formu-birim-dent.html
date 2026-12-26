@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6698 Sayılı KVKK İlgili Kişi Başvuru Formu — Birim Dent Ağız ve Diş Sağlığı Polikliniği</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 8mm 12mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background-color: #f5f9fc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #1e293b;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .toolbar {
+      max-width: 794px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar a,
+    .toolbar button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid #031b4e;
+    }
+    .toolbar .btn-primary {
+      background-color: #031b4e;
+      color: #ffffff;
+    }
+    .toolbar .btn-secondary {
+      background-color: #ffffff;
+      color: #031b4e;
+    }
+    .sheet {
+      max-width: 794px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #dfe9f0;
+      border-radius: 10px;
+      padding: 28px 32px;
+    }
+    .header {
+      border-bottom: 2px solid #031b4e;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: #031b4e;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #52b0cd;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .doc-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #031b4e;
+      background-color: #eef6fb;
+      border: 1px solid #cfe4f2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #031b4e;
+      text-align: center;
+      margin: 0 0 12px;
+      letter-spacing: 0.02em;
+    }
+    .meta-box {
+      background-color: #f8fbfe;
+      border: 1px solid #dfe9f0;
+      border-left: 4px solid #52b0cd;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+    .meta-box div {
+      margin-bottom: 3px;
+    }
+    .meta-box div:last-child {
+      margin-bottom: 0;
+    }
+    .meta-box strong {
+      color: #031b4e;
+    }
+    .intro {
+      font-size: 11px;
+      color: #334155;
+      margin: 0 0 8px;
+      text-align: justify;
+    }
+    h2 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #031b4e;
+      padding: 3.5px 10px;
+      border-radius: 4px;
+      margin: 7px 0 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 6px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4.5px 8px;
+      text-align: left;
+      font-size: 11px;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f1f5f9;
+      color: #031b4e;
+      font-weight: 600;
+      width: 36%;
+    }
+    .check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      padding: 2px;
+      font-size: 11px;
+    }
+    .req-list {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .req-list td {
+      padding: 4px 8px;
+      font-size: 10.8px;
+    }
+    .req-box {
+      width: 44px;
+      white-space: nowrap;
+      text-align: center;
+      font-weight: 700;
+      color: #031b4e;
+    }
+    .notes-area {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      height: 42px;
+      margin-bottom: 5px;
+    }
+    .sign-note {
+      font-size: 10.5px;
+      color: #334155;
+      margin: 3px 0 6px;
+    }
+    .sign-table th {
+      width: 33.33%;
+      text-align: center;
+    }
+    .sign-table td {
+      height: 36px;
+      text-align: center;
+      vertical-align: bottom;
+      color: #64748b;
+    }
+    .footer-note {
+      margin-top: 6px;
+      font-size: 9.5px;
+      color: #64748b;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 5px;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .sheet {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="btn-primary" onclick="window.print()">Yazdır / PDF Olarak Kaydet</button>
+    <a href="/kvkk-aydinlatma-metni" class="btn-secondary">KVKK Sayfasına Dön</a>
+  </div>
+
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <div class="brand">Birim Dent</div>
+        <div class="brand-sub">Ağız ve Diş Sağlığı Polikliniği · Çankaya / Ankara</div>
+      </div>
+      <div class="doc-tag">6698 SAYILI KVKK · MADDE 11</div>
+    </div>
+
+    <h1>6698 SAYILI KVKK KAPSAMINDA İLGİLİ KİŞİ BAŞVURU FORMU</h1>
+
+    <div class="meta-box">
+      <div><strong>Veri Sorumlusu:</strong> Birim Dent Ağız ve Diş Sağlığı Polikliniği</div>
+      <div><strong>Adres:</strong> Mustafa Kemal Mah. 2139. Cad. No: 2/14, 06510 Çankaya / Ankara</div>
+      <div><strong>E-posta:</strong> info@birimdent.com &nbsp;|&nbsp; <strong>Telefon:</strong> 0 (312) 486 03 60 / 0 (542) 486 03 90</div>
+    </div>
+
+    <p class="intro">
+      6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (“KVKK”) 11. maddesinde sayılan haklarınızı kullanmak
+      amacıyla işbu başvuru formunu doldurup imzalayarak yukarıdaki poliklinik adresimize bizzat elden, noter
+      kanalıyla veya güvenli elektronik imza / kayıtlı e-posta ile <strong>info@birimdent.com</strong> adresine
+      iletebilirsiniz. Başvurunuz talebin niteliğine göre en kısa sürede ve en geç <strong>30 (otuz) gün</strong>
+      içinde ücretsiz olarak sonuçlandırılacaktır.
+    </p>
+
+    <h2>1. Başvuru Sahibinin İletişim ve Kimlik Bilgileri</h2>
+    <table>
+      <tr><th>Adı – Soyadı</th><td>&nbsp;</td></tr>
+      <tr><th>T.C. Kimlik Numarası / Pasaport No</th><td>&nbsp;</td></tr>
+      <tr><th>Tebligata Esas Yerleşim / İş Adresi</th><td>&nbsp;</td></tr>
+      <tr><th>Telefon Numarası</th><td>&nbsp;</td></tr>
+      <tr><th>E-posta Adresi</th><td>&nbsp;</td></tr>
+    </table>
+
+    <h2>2. Polikliniğimiz ile İlişkiniz</h2>
+    <table>
+      <tr>
+        <td>
+          <div class="check-grid">
+            <span>[ &nbsp; ] Hasta</span>
+            <span>[ &nbsp; ] Hasta Yakını / Veli-Vasi</span>
+            <span>[ &nbsp; ] Web Sitesi Ziyaretçisi</span>
+            <span>[ &nbsp; ] Tedarikçi / İş Ortağı</span>
+            <span>[ &nbsp; ] Diğer: _______________________</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <h2>3. KVKK Madde 11 Kapsamındaki Talebiniz</h2>
+    <table class="req-list">
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Kişisel verilerimin işlenip işlenmediğini öğrenmek istiyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Kişisel verilerim işlenmişse buna ilişkin bilgi talep ediyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Kişisel verilerimin işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenmek istiyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilmek istiyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Eksik veya yanlış işlenen kişisel verilerimin düzeltilmesini talep ediyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>KVKK m.7 şartları çerçevesinde kişisel verilerimin silinmesini veya yok edilmesini talep ediyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Münhasıran otomatik sistemler ile analiz edilmesi sonucu aleyhime çıkan sonuca itiraz ediyorum.</td></tr>
+      <tr><td class="req-box">[ &nbsp; ]</td><td>Kanuna aykırı işleme nedeniyle uğradığım zararın giderilmesini talep ediyorum.</td></tr>
+    </table>
+
+    <h2>4. Talebinize İlişkin Açıklama</h2>
+    <div class="notes-area"></div>
+
+    <h2>5. Yanıtın Tarafınıza Bildirilme Yöntemi</h2>
+    <table>
+      <tr>
+        <td>
+          <div class="check-grid">
+            <span>[ &nbsp; ] Adresime yazılı olarak gönderilsin</span>
+            <span>[ &nbsp; ] E-posta adresime gönderilsin</span>
+            <span>[ &nbsp; ] Elden teslim almak istiyorum</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <h2>6. Başvuru Sahibinin Beyanı ve İmza</h2>
+    <p class="sign-note">
+      İşbu başvuru formunda tarafıma ait olarak paylaştığım bilgi ve belgelerin doğru ve güncel olduğunu, başvurumun
+      sonuçlandırılması amacıyla Veri Sorumlusu Birim Dent Ağız ve Diş Sağlığı Polikliniği tarafından incelenebileceğini
+      beyan ederim.
+    </p>
+    <table class="sign-table">
+      <tr>
+        <th>Başvuru Sahibi Ad – Soyad</th>
+        <th>Tarih</th>
+        <th>İmza</th>
+      </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>____ / ____ / 202__</td>
+        <td>&nbsp;</td>
+      </tr>
+    </table>
+
+    <div class="footer-note">
+      Birim Dent Ağız ve Diş Sağlığı Polikliniği · www.birimdent.com · info@birimdent.com · 0 (312) 486 03 60
+    </div>
+  </div>
+</body>
+</html>
