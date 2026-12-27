@@ -18,12 +18,41 @@ const recentPosts = blogPosts.slice(0, 4);
 <aside class="blog-sidebar" aria-label="Blog Kenar Çubuğu">
   {tocItems.length > 0 && (
     <div class="blog-widget blog-widget--toc">
-      <h3 class="blog-widget__title">İçindekiler</h3>
-      <nav class="blog-toc-list" aria-label="Yazı İçindekiler">
-        {tocItems.map((item) => (
-          <a href={`#${item.id}`} class="blog-toc-item">{item.label}</a>
-        ))}
-      </nav>
+      <div class="blog-toc-card">
+        <div class="blog-toc-card__head">
+          <svg
+            class="blog-toc-card__icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <h3 class="blog-toc-card__title">İçindekiler</h3>
+        </div>
+        <nav class="blog-toc-list" aria-label="Yazı İçindekiler" data-blog-toc>
+          {tocItems.map((item, idx) => (
+            <a
+              href={`#${item.id}`}
+              class={`blog-toc-item ${idx === 0 ? 'is-active' : ''}`}
+              data-toc-link={item.id}
+            >
+              <span class="blog-toc-item__num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="blog-toc-item__label">{item.label}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
     </div>
   )}
 
@@ -77,6 +106,7 @@ const recentPosts = blogPosts.slice(0, 4);
 </aside>
 
 <script>
+  // Sidebar Search redirect on single blog post pages
   document.querySelectorAll('[data-blog-search-form]').forEach((form) => {
     const mode = form.getAttribute('data-search-mode');
     const input = form.querySelector<HTMLInputElement>('[data-blog-search]');
@@ -92,6 +122,43 @@ const recentPosts = blogPosts.slice(0, 4);
       });
     }
   });
+
+  // Zero-reflow ScrollSpy for Editorial TOC Card using IntersectionObserver
+  const tocNav = document.querySelector('[data-blog-toc]');
+  if (tocNav && 'IntersectionObserver' in window) {
+    const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const targets = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { id, el, link } : null;
+      })
+      .filter((x): x is { id: string; el: HTMLElement; link: HTMLAnchorElement } => Boolean(x));
+
+    const setActive = (id: string) => {
+      links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('data-toc-link') === id));
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-120px 0px -65% 0px', threshold: 0 }
+    );
+
+    targets.forEach(({ el }) => observer.observe(el));
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        const id = link.getAttribute('data-toc-link');
+        if (id) setActive(id);
+      });
+    });
+  }
 </script>
 
 <style>
@@ -113,42 +180,103 @@ const recentPosts = blogPosts.slice(0, 4);
     margin: 0 0 18px 0;
   }
 
+  /* ===== EDITORIAL TOC CARD (PROPOSAL 1 — NO INTERNAL SCROLL) ===== */
   .blog-widget--toc {
     margin-bottom: 34px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid #dfe9f0;
+  }
+
+  .blog-toc-card {
+    background-color: #ffffff;
+    border: 1px solid #dfe9f0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(3, 27, 78, 0.06);
+  }
+
+  .blog-toc-card__head {
+    background-color: #13294b;
+    color: #ffffff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .blog-toc-card__icon {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .blog-toc-card__title {
+    font-family: var(--font-heading);
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    margin: 0;
   }
 
   .blog-toc-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: 38vh;
-    overflow-y: auto;
-    padding-right: 4px;
+    padding: 12px 12px 14px 16px;
+    margin-left: 14px;
+    border-left: 2px solid #e4eef5;
   }
 
   .blog-toc-item {
-    display: block;
-    padding: 7px 10px;
-    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 10px 7px 14px;
+    margin-left: -18px;
+    border-left: 2px solid transparent;
+    border-radius: 0 10px 10px 0;
+    text-decoration: none;
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease);
+  }
+
+  .blog-toc-item__num {
+    font-family: var(--font-heading);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    min-width: 18px;
+  }
+
+  .blog-toc-item__label {
     font-size: 13.5px;
     line-height: 1.42;
-    color: var(--color-text, #425366);
-    text-decoration: none;
-    transition: background 0.16s ease, color 0.16s ease;
+    color: #425366;
+    transition: color 0.18s var(--ease);
   }
 
   .blog-toc-item:hover {
-    background: #eef5fa;
-    color: var(--color-navy);
-    font-weight: 500;
+    background-color: #f4f9fd;
+    border-left-color: rgba(82, 176, 205, 0.55);
   }
 
-  @media (max-width: 1024px) {
-    .blog-widget--toc {
-      display: none;
-    }
+  .blog-toc-item:hover .blog-toc-item__label {
+    color: var(--color-navy);
+  }
+
+  .blog-toc-item.is-active {
+    background-color: #eaf4fa;
+    border-left-color: var(--color-accent);
+  }
+
+  .blog-toc-item.is-active .blog-toc-item__num {
+    color: var(--color-navy);
+  }
+
+  .blog-toc-item.is-active .blog-toc-item__label {
+    color: var(--color-navy);
+    font-weight: 600;
   }
 
   .blog-widget--recent {
