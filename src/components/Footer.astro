@@ -44,7 +44,7 @@ const col2Treatments = [
       </div>
 
       <div class="site-footer__col">
-        <h6 class="site-footer__heading">Tedaviler</h6>
+        <p class="site-footer__heading">Tedaviler</p>
         <ul class="site-footer__list">
           {col1Treatments.map((item) => (
             <li><a href={item.href}>{item.label}</a></li>
@@ -53,7 +53,7 @@ const col2Treatments = [
       </div>
 
       <div class="site-footer__col">
-        <h6 class="site-footer__heading site-footer__heading--dash">-</h6>
+        <p class="site-footer__heading site-footer__heading--dash" aria-hidden="true">-</p>
         <ul class="site-footer__list">
           {col2Treatments.map((item) => (
             <li><a href={item.href}>{item.label}</a></li>
@@ -62,7 +62,7 @@ const col2Treatments = [
       </div>
 
       <div class="site-footer__col">
-        <h6 class="site-footer__heading">İletişim</h6>
+        <p class="site-footer__heading">İletişim</p>
         <ul class="site-footer__list site-footer__contact">
           <li><a href="mailto:info@birimdent.com">info@birimdent.com</a></li>
           <li><a href="tel:+903124860360">0 (312) 486 03 60</a></li>

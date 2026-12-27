@@ -152,7 +152,7 @@ const blogPosts = [
             />
           </div>
           <div class="about__navy-card reveal" data-delay="150">
-            <h4>Önceliğimiz Doğal Dişleriniz ve Biyolojik Sağlığınız</h4>
+            <h2 class="about__navy-title">Önceliğimiz Doğal Dişleriniz ve Biyolojik Sağlığınız</h2>
             <p>
               Birim Dent’te temel ilkemiz; doğal dişi ve çevre dokuları koruyan, bilimsel temelli
               koruyucu diş hekimliği yaklaşımıdır.
@@ -259,7 +259,7 @@ const blogPosts = [
         {pillars.map((p) => (
           <div class="pillar-card reveal" data-delay={p.delay}>
             <div class="pillar-card__icon" aria-hidden="true" set:html={p.svg} />
-            <h4 class="pillar-card__title">{p.title}</h4>
+            <h3 class="pillar-card__title">{p.title}</h3>
             <p class="pillar-card__desc">{p.desc}</p>
           </div>
         ))}
@@ -506,7 +506,7 @@ const blogPosts = [
     box-shadow: 0 24px 48px rgba(3, 27, 78, 0.22);
   }
 
-  .about__navy-card h4 {
+  .about__navy-card .about__navy-title {
     font-family: var(--font-heading);
     font-size: 24px;
     font-weight: 500;

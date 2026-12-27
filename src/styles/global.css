@@ -165,11 +165,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn--hero {
   background-color: var(--color-btn-hero);
-  color: var(--color-pure-white);
+  color: var(--color-navy);
+  font-weight: 600;
 }
 
 .btn--hero:hover {
   background-color: var(--color-accent-hover);
+  color: var(--color-pure-white);
   transform: translateY(-2px);
 }
 
