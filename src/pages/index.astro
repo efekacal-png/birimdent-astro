@@ -94,6 +94,19 @@ const blogPosts = [
 >
   <!-- SECTION 1: HERO (h: 810px, ta_fadein + staggered ta_fadeinup) -->
   <section class="hero reveal reveal--fade is-visible" id="top">
+    <img
+      class="hero__bg"
+      src="/images/hero-section.webp"
+      srcset="/images/hero-section-mob.webp 768w, /images/hero-section.webp 1600w"
+      sizes="100vw"
+      alt=""
+      aria-hidden="true"
+      width="1600"
+      height="900"
+      loading="eager"
+      decoding="sync"
+      fetchpriority="high"
+    />
     <div class="hero__overlay"></div>
     <div class="hero__inner">
       <div class="hero__content">
@@ -128,10 +141,13 @@ const blogPosts = [
           <div class="about__photo-wrap reveal">
             <img
               src="/images/Periodontoloji-Uzmani-Dt-Ceren-Su-Demirtas.webp"
+              srcset="/images/Periodontoloji-Uzmani-Dt-Ceren-Su-Demirtas-480w.webp 480w, /images/Periodontoloji-Uzmani-Dt-Ceren-Su-Demirtas-775x1024.webp 775w, /images/Periodontoloji-Uzmani-Dt-Ceren-Su-Demirtas.webp 1024w"
+              sizes="(max-width: 768px) 92vw, 560px"
               alt="Periodontoloji Uzmanı Dt. Ceren Su Demirtaş"
               width="560"
               height="740"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <div class="about__navy-card reveal" data-delay="150">
@@ -214,7 +230,7 @@ const blogPosts = [
                 data-acc-card
               >
                 <div class="acc-card__img-wrap">
-                  <img src={card.img} alt={card.title} loading="eager" />
+                  <img src={card.img} alt={card.title} width="400" height="400" loading="lazy" decoding="async" />
                 </div>
                 <div class="acc-card__meta">
                   <h3 class="acc-card__title">{card.title}</h3>
@@ -269,7 +285,8 @@ const blogPosts = [
             alt="Birim Dent dinlenme ve bekleme alanı"
             width="630"
             height="630"
-            loading="eager"
+            loading="lazy"
+            decoding="async"
           />
         </div>
         <div class="gallery__item gallery__item--tall" data-lightbox-item role="button" tabindex="0">
@@ -278,7 +295,8 @@ const blogPosts = [
             alt="Birim Dent 3D panoramik röntgen cihazı"
             width="300"
             height="630"
-            loading="eager"
+            loading="lazy"
+            decoding="async"
           />
         </div>
         <div class="gallery__stack">
@@ -288,7 +306,8 @@ const blogPosts = [
               alt="Birim Dent 3Shape ağız içi dijital tarayıcı"
               width="300"
               height="300"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <div class="gallery__item gallery__item--square" data-lightbox-item role="button" tabindex="0">
@@ -297,7 +316,8 @@ const blogPosts = [
               alt="Birim Dent modern klinik tedavi odası"
               width="300"
               height="300"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -317,7 +337,7 @@ const blogPosts = [
         {blogPosts.map((post, idx) => (
           <a href={post.href} class="blog-card reveal" data-delay={String(idx * 100)}>
             <div class="blog-card__img-wrap">
-              <img src={post.img} alt={post.title} width="410" height="231" loading="eager" />
+              <img src={post.img} alt={post.title} width="410" height="231" loading="lazy" decoding="async" />
             </div>
             <span class="blog-card__cat">{post.category}</span>
             <h3 class="blog-card__title">{post.title}</h3>
@@ -352,14 +372,23 @@ const blogPosts = [
   .hero {
     position: relative;
     min-height: 810px;
-    background-image: url('/images/hero-section.webp');
-    background-size: cover;
-    background-position: center center;
+    background-color: #142238;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     padding: 180px 70px 70px 70px;
     overflow: hidden;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    z-index: 0;
+    pointer-events: none;
   }
 
   .hero__overlay {
