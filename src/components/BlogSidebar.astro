@@ -1,15 +1,32 @@
 ---
 import blogPosts from '../data/blog-posts.json';
 
-interface Props {
-  mode?: 'archive' | 'post';
+interface TocItem {
+  id: string;
+  label: string;
 }
 
-const { mode = 'archive' } = Astro.props;
+interface Props {
+  mode?: 'archive' | 'post';
+  tocItems?: TocItem[];
+}
+
+const { mode = 'archive', tocItems = [] } = Astro.props;
 const recentPosts = blogPosts.slice(0, 4);
 ---
 
 <aside class="blog-sidebar" aria-label="Blog Kenar Çubuğu">
+  {tocItems.length > 0 && (
+    <div class="blog-widget blog-widget--toc">
+      <h3 class="blog-widget__title">İçindekiler</h3>
+      <nav class="blog-toc-list" aria-label="Yazı İçindekiler">
+        {tocItems.map((item) => (
+          <a href={`#${item.id}`} class="blog-toc-item">{item.label}</a>
+        ))}
+      </nav>
+    </div>
+  )}
+
   <div class="blog-widget blog-widget--search">
     <h3 class="blog-widget__title">Arama</h3>
     <form
@@ -48,7 +65,8 @@ const recentPosts = blogPosts.slice(0, 4);
               alt={post.title}
               width="82"
               height="82"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <span class="blog-recent-item__title">{post.title}</span>
@@ -93,6 +111,44 @@ const recentPosts = blogPosts.slice(0, 4);
     line-height: 1.3;
     color: var(--color-navy);
     margin: 0 0 18px 0;
+  }
+
+  .blog-widget--toc {
+    margin-bottom: 34px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #dfe9f0;
+  }
+
+  .blog-toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 38vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .blog-toc-item {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: var(--color-text, #425366);
+    text-decoration: none;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .blog-toc-item:hover {
+    background: #eef5fa;
+    color: var(--color-navy);
+    font-weight: 500;
+  }
+
+  @media (max-width: 1024px) {
+    .blog-widget--toc {
+      display: none;
+    }
   }
 
   .blog-widget--recent {
