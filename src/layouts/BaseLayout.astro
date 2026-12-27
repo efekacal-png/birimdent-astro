@@ -13,6 +13,7 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  preloadHeroImage?: string;
   schemaNodes?: Record<string, unknown>[];
 }
 
@@ -26,6 +27,7 @@ const {
   ogImage = '/images/hero-section.webp',
   ogType = 'website',
   noindex = false,
+  preloadHeroImage = '',
   schemaNodes = [],
 } = Astro.props;
 
@@ -136,6 +138,39 @@ const jsonLd = JSON.stringify({
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#031B4E" />
 
+    <!-- Critical Font & LCP Hero Preload (cuts network dependency chain) -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/fonts.gstatic.com/gNMKW3F-SZuj7xmR-HYoEoeyxMI-7e511d1b0c.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/fonts.gstatic.com/gNMKW3F-SZuj7xmf-HYoEoey-2baf13803b.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/fonts.gstatic.com/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU-367ba69ac0.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/fonts.gstatic.com/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw-bec94a4daf.woff2"
+      crossorigin
+    />
+    {preloadHeroImage && (
+      <link rel="preload" as="image" href={preloadHeroImage} fetchpriority="high" />
+    )}
+
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="tr_TR" />
@@ -204,19 +239,9 @@ const jsonLd = JSON.stringify({
 
     <script is:inline>
       (function () {
-        var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-        function revealInView() {
-          var vh = window.innerHeight || 900;
-          for (var i = 0; i < els.length; i++) {
-            var el = els[i];
-            if (el.classList.contains('is-visible')) continue;
-            var r = el.getBoundingClientRect();
-            if (r.top < vh + 100) {
-              el.classList.add('is-visible');
-            }
-          }
-        }
-        if ('IntersectionObserver' in window && els.length) {
+        var els = Array.prototype.slice.call(document.querySelectorAll('.reveal:not(.is-visible)'));
+        if (!els.length) return;
+        if ('IntersectionObserver' in window) {
           var io = new IntersectionObserver(
             function (entries) {
               for (var i = 0; i < entries.length; i++) {
@@ -226,11 +251,9 @@ const jsonLd = JSON.stringify({
                 }
               }
             },
-            { threshold: 0.01, rootMargin: '80px 0px 80px 0px' }
+            { threshold: 0.01, rootMargin: '120px 0px 120px 0px' }
           );
           for (var j = 0; j < els.length; j++) io.observe(els[j]);
-          window.addEventListener('scroll', revealInView, { passive: true });
-          revealInView();
         } else {
           for (var k = 0; k < els.length; k++) els[k].classList.add('is-visible');
         }
