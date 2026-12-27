@@ -149,6 +149,10 @@ const jsonLd = JSON.stringify({
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
 
+    {activePath === '/' && (
+      <link rel="preload" as="image" href="/images/hero-section-mob.webp" media="(max-width: 768px)" fetchpriority="high" />
+    )}
+
     <!-- Unified @graph JSON-LD Schema -->
     {!noindex && <script type="application/ld+json" set:html={jsonLd} />}
 
